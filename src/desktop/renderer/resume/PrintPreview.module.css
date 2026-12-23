@@ -1,0 +1,30 @@
+.page {
+  flex: 1;
+  overflow: auto;
+  background: var(--colors-bg-layer-basement);
+}
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-height: var(--spacing-14);
+  background: var(--colors-bg-layer);
+  border-bottom: 1px solid var(--colors-stroke-neutral-subtle);
+}
+.toolbar button:last-child {
+  margin-left: auto;
+}
+
+.pages {
+  padding: var(--spacing-5);
+}
+.pages canvas {
+  display: block;
+  width: min(100%, 210mm);
+  margin: 0 auto var(--spacing-5);
+  box-shadow: var(--shadows-s2);
+}
+.page p {
+  padding: var(--spacing-3);
+  text-align: center;
+}
