@@ -1,0 +1,122 @@
+{
+  "name": "resume-controller",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "로컬 작업 공간에서 관리하는 이력서",
+  "author": "Resume Controller contributors",
+  "main": "out/main/index.js",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "postinstall": "install-electron",
+    "build:native": "napi build --manifest-path crates/node_binding/Cargo.toml --package node_binding --package-json-path package.json --output-dir native --dts workspace.node.d.ts",
+    "dev": "npm run build:native && electron-vite dev --watch",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "lint": "oxlint --deny-warnings . && cargo clippy --workspace --all-targets -- -D warnings",
+    "lint:fix": "oxlint --fix --deny-warnings .",
+    "format": "oxfmt --write . && cargo fmt --all",
+    "format:check": "oxfmt --check . && cargo fmt --all --check",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test",
+    "build": "npm run build:native && npm run typecheck && electron-vite build",
+    "preview": "electron-vite preview",
+    "test:ts": "vitest run",
+    "test:rust": "cargo test -p workspace",
+    "test": "npm run test:ts && npm run test:rust",
+    "test:native": "npm run build:native && node --test tests/nativeSmoke.mjs",
+    "test:electron": "npm run build && electron tests/electronSmoke.mjs",
+    "package:dir": "npm run build && electron-builder --dir"
+  },
+  "napi": {
+    "binaryName": "workspace"
+  },
+  "overrides": {
+    "tar": "8.1.9",
+    "app-builder-lib": {
+      "semver": "7.8.6"
+    }
+  },
+  "devDependencies": {
+    "@hookform/resolvers": "7.0.24",
+    "@jongh/ui": "6.20261221.2",
+    "@napi-rs/cli": "3.12.0",
+    "@nestjs/testing": "12.7.4",
+    "@suspensive/react": "3.21.4",
+    "@suspensive/react-query": "npm:@suspensive/react-query-5@3.21.4",
+    "@tanstack/react-query": "5.108.8",
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/router-plugin": "1.170.1",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/extension-bubble-menu": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/react": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
+    "@trpc/client": "11.37.1",
+    "@trpc/server": "11.37.1",
+    "@trpc/tanstack-react-query": "11.37.1",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/react": "0.1.0-beta.26",
+    "@vitejs/plugin-react": "6.3.1",
+    "cheerio": "1.2.0",
+    "diff": "9.0.0",
+    "electron": "45.8.1",
+    "electron-builder": "26.18.0",
+    "electron-trpc": "1.0.0",
+    "electron-vite": "6.0.0",
+    "es-toolkit": "1.54.0",
+    "handlebars": "4.7.10",
+    "ipaddr.js": "2.5.0",
+    "lucide-react": "1.95.0",
+    "overlay-kit": "1.9.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "pdfjs-dist": "6.5.438",
+    "pretendard": "1.3.9",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "7.94.0",
+    "react-resizable-panels": "4.27.6",
+    "react-simplikit": "1.0.0",
+    "typescript": "~5.9.3",
+    "vite": "8.4.4",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  },
+  "build": {
+    "appId": "com.resumecontroller.desktop",
+    "productName": "Resume Controller",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "out/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "out/main/**/*.node"
+    ],
+    "extraResources": [
+      {
+        "from": "node_modules/pretendard/dist/LICENSE.txt",
+        "to": "licenses/Pretendard.txt"
+      }
+    ],
+    "npmRebuild": false,
+    "mac": {
+      "identity": null
+    },
+    "win": {
+      "signAndEditExecutable": false
+    }
+  },
+  "dependencies": {
+    "@nestjs/common": "12.7.4",
+    "@nestjs/core": "12.7.4",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  }
+}
