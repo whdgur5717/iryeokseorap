@@ -1,0 +1,36 @@
+.editor {
+  padding: var(--spacing-1);
+  margin: 0 calc(-1 * var(--spacing-1));
+  border-radius: var(--radii-r1);
+  outline: none;
+  font-size: var(--font-sizes-t5);
+  line-height: var(--line-heights-t6);
+  font-weight: var(--font-weights-regular);
+}
+.editor:hover {
+  background: var(--colors-bg-layer-pressed);
+}
+:is(.editor, .print) ul,
+:is(.editor, .print) ol {
+  padding-left: var(--spacing-6);
+}
+:is(.editor, .print) ul {
+  list-style: disc;
+}
+:is(.editor, .print) ol {
+  list-style: decimal;
+}
+.editor:has(> p:only-child > br:only-child)::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--colors-fg-placeholder);
+}
+.formatMenu {
+  background: var(--colors-bg-layer-floating);
+  border: 1px solid var(--colors-stroke-neutral-subtle);
+  border-radius: var(--radii-r2);
+  box-shadow: var(--shadows-s3);
+  z-index: 2;
+}
