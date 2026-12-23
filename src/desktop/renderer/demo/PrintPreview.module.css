@@ -1,0 +1,105 @@
+.page {
+  height: 100dvh;
+  overflow: auto;
+  background: var(--colors-bg-layer-basement);
+}
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-height: var(--spacing-14);
+  background: var(--colors-bg-layer);
+  border-bottom: var(--line);
+}
+.toolbar button:last-child {
+  margin-left: auto;
+}
+.paper {
+  width: 210mm;
+  min-height: 297mm;
+  margin: var(--spacing-6) auto;
+  padding: 16mm;
+  background: var(--colors-bg-layer);
+  box-shadow: var(--shadows-s3);
+  line-height: var(--line-heights-t6);
+}
+.paper h1 {
+  font-size: var(--font-sizes-t10);
+  line-height: var(--line-heights-t10);
+  font-weight: var(--font-weights-bold);
+}
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-4);
+  margin-top: var(--spacing-3);
+}
+.contact,
+.paper section > p {
+  color: var(--muted);
+  font-size: var(--small);
+}
+.paper h2 {
+  border-bottom: var(--line);
+  padding-bottom: var(--spacing-1);
+  break-after: avoid;
+}
+.paper section {
+  break-inside: avoid;
+  margin-bottom: var(--spacing-5);
+}
+.paper section > p {
+  margin-bottom: var(--spacing-2);
+}
+.paper[data-template='클래식'] header {
+  text-align: center;
+  border-block: 3px double currentColor;
+  padding-block: var(--spacing-5);
+}
+.paper[data-template='클래식'] .contact {
+  justify-content: center;
+}
+.paper[data-template='클래식'] :is(h1, h2) {
+  font-family: 'AppleMyungjo', 'Batang', serif;
+  justify-content: center;
+  border: none;
+}
+.paper[data-template='사이드바'] {
+  display: grid;
+  grid-template-columns: 29% 1fr;
+  gap: var(--spacing-7);
+}
+.paper[data-template='사이드바'] header {
+  border-right: var(--line);
+  padding-right: var(--spacing-4);
+}
+.paper[data-template='사이드바'] .contact {
+  flex-direction: column;
+}
+.paper[data-template='사이드바'] :is(h1, h2) {
+  color: var(--colors-fg-brand-contrast);
+}
+.paper[data-template='사이드바'] h2:first-child {
+  margin-top: 0;
+}
+@media print {
+  .toolbar {
+    display: none;
+  }
+  .page {
+    height: auto;
+    overflow: visible;
+    background: transparent;
+  }
+  .paper {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    min-height: auto;
+    box-shadow: none;
+  }
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+}
