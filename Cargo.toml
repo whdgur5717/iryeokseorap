@@ -1,0 +1,9 @@
+[workspace]
+members = ["crates/workspace", "crates/node_binding"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+publish = false
