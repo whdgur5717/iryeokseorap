@@ -1,30 +1,15 @@
 import { Button, Icon, Tabs } from '@jongh/ui'
 import { ArrowUpRight, Download, FileText } from 'lucide-react'
 import license from 'pretendard/dist/LICENSE.txt?url'
-import { version } from '../package.json'
 import history from './history.png'
 import compare from './compare.png'
 import logo from '../build/icon.svg'
 import styles from './Page.module.css'
 
-const releases =
-  import.meta.env.VITE_REPOSITORY &&
-  `https://github.com/${import.meta.env.VITE_REPOSITORY}/releases`
+const latest = 'https://github.com/whdgur5717/iryeokseorap/releases/latest'
 const platforms = [
-  {
-    name: 'macOS',
-    details: 'Apple Silicon · DMG',
-    href: releases
-      ? `${releases}/download/v${version}/iryeokseorap.macOS.arm64.dmg`
-      : import.meta.env.VITE_MAC_DOWNLOAD,
-  },
-  {
-    name: 'Windows',
-    details: 'x64 · EXE',
-    href: releases
-      ? `${releases}/download/v${version}/iryeokseorap.Windows.x64.exe`
-      : import.meta.env.VITE_WINDOWS_DOWNLOAD,
-  },
+  { name: 'macOS', details: 'Apple Silicon · DMG', file: 'iryeokseorap.macOS.arm64.dmg' },
+  { name: 'Windows', details: 'x64 · EXE', file: 'iryeokseorap.Windows.x64.exe' },
 ]
 
 export default function Page() {
@@ -37,11 +22,9 @@ export default function Page() {
         </div>
         <nav>
           <a href="#install">설치 안내</a>
-          {releases && (
-            <a href={`${releases}/tag/v${version}`}>
-              릴리스 노트 <Icon svg={ArrowUpRight} size={16} />
-            </a>
-          )}
+          <a href={latest}>
+            릴리스 노트 <Icon svg={ArrowUpRight} size={16} />
+          </a>
         </nav>
       </header>
       <main>
@@ -63,18 +46,15 @@ export default function Page() {
             수정 전후를 비교하고 제출한 버전을 표시해 두면, 면접 전에 바로 찾을 수 있어요.
           </p>
           <div className={styles.downloads}>
-            {platforms.map(({ name, details, href }) => (
+            {platforms.map(({ name, details, file }) => (
               <div key={name}>
                 <Button asChild size="lg" variant={name === 'macOS' ? 'primary' : 'outline'}>
-                  <a href={href} download aria-disabled={!href}>
+                  <a href={`${latest}/download/${file}`} download>
                     <Icon svg={Download} size={20} />
                     {name} 다운로드
                   </a>
                 </Button>
-                <span>
-                  {details}
-                  {!href && ' · 준비 중'}
-                </span>
+                <span>{details}</span>
               </div>
             ))}
           </div>
@@ -103,9 +83,7 @@ export default function Page() {
           </Tabs.Root>
         </section>
         <section id="install" className={styles.install}>
-          <h2>
-            설치 안내 <span>v{version}</span>
-          </h2>
+          <h2>설치 안내</h2>
           <p>
             공인 인증서로 서명하지 않은 앱입니다. 설치하거나 처음 실행할 때 보안 경고가 뜨거나
             실행이 차단될 수 있습니다.
@@ -132,7 +110,7 @@ export default function Page() {
         </section>
       </main>
       <footer className={styles.footer}>
-        <span>이력서랍 v{version}</span>
+        <span>이력서랍</span>
         <a href={license}>Pretendard 라이선스</a>
       </footer>
     </>

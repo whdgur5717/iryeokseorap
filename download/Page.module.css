@@ -156,7 +156,7 @@
   justify-content: center;
 }
 
-.downloads a[href]:hover {
+.downloads a:hover {
   background: var(--colors-bg-brand-weak);
 }
 
@@ -165,14 +165,8 @@
   background: var(--accent);
 }
 
-.downloads > div:first-child a[href]:hover {
+.downloads > div:first-child a:hover {
   background: var(--colors-palette-light-purple-900);
-}
-
-.downloads a[aria-disabled='true'] {
-  cursor: not-allowed;
-  color: var(--colors-fg-neutral-muted);
-  background: var(--colors-bg-layer);
 }
 
 .downloads span {
@@ -227,12 +221,6 @@
   font-size: var(--font-sizes-t11);
   font-weight: var(--font-weights-bold);
   letter-spacing: -0.04em;
-}
-
-.install h2 span {
-  font-size: var(--font-sizes-t5);
-  color: var(--accent);
-  letter-spacing: normal;
 }
 
 .install p {

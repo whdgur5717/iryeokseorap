@@ -30,6 +30,8 @@ jobs:
       - run: rustup component add clippy rustfmt
       - run: npm ci
       - run: npm run check
+      - if: runner.os == 'macOS'
+        run: npm run build:download
       - run: npm run test:packaged
       - run: npm run package
       - uses: actions/upload-artifact@v7
@@ -41,15 +43,6 @@ jobs:
             dist/*.dmg
             dist/*.zip
             dist/*.exe
-      - name: Build download page
-        if: runner.os == 'macOS' && github.event_name == 'push'
-        env:
-          VITE_REPOSITORY: ${{ github.repository }}
-        run: npm run build:download
-      - uses: actions/upload-pages-artifact@v5
-        if: runner.os == 'macOS' && github.event_name == 'push'
-        with:
-          path: download/dist
 
   release:
     if: github.event_name == 'push'
@@ -73,16 +66,3 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "이력서랍 $GITHUB_REF_NAME" \
             --notes "macOS는 Apple Silicon, Windows는 x64를 지원합니다. 공인 코드 서명과 Apple 공증이 없어 운영체제에서 실행을 제한할 수 있습니다." \
             *.dmg *.zip *.exe checksums.txt
-
-  pages:
-    needs: release
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/deploy-pages@v5
-        id: deployment

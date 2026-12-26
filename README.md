@@ -2,7 +2,7 @@
 
 이력서랍은 공고별로 이력서 버전을 관리하는 데스크톱 앱입니다. 수정 전후를 비교하고, 각 공고에 제출한 이력서를 그때 내용 그대로 다시 볼 수 있습니다. 이력서와 수정 이력은 내 컴퓨터의 작업 공간에 저장됩니다.
 
-[다운로드](https://whdgur5717.github.io/iryeokseorap/) · [릴리스](https://github.com/whdgur5717/iryeokseorap/releases)
+[최신 버전 다운로드](https://github.com/whdgur5717/iryeokseorap/releases/latest)
 
 ## 실행
 
@@ -168,13 +168,13 @@ Electron 통합 검사에서는 폴더 및 PDF 저장 위치를 임시 디렉터
 
 [Desktop packages](.github/workflows/desktop.yml)를 수동으로 실행하면 macOS와 Windows에서 각각 검증한 설치 파일을 Actions에 보관합니다. 수동 실행으로는 릴리스와 페이지를 게시하지 않습니다.
 
-소스를 공개 저장소에서 관리하는 경우 GitHub Pages의 배포 소스를 GitHub Actions로 설정하고 `github-pages` 환경에서 버전 태그 배포를 허용합니다. `package.json`의 버전과 일치하는 태그(예: `v0.1.0`)를 푸시하면 다음 순서로 배포합니다.
+공개 저장소에서 `package.json`의 버전과 일치하는 태그를 푸시하면 다음 순서로 배포합니다.
 
 1. macOS Apple Silicon과 Windows x64에서 각각 검사, 패키지 실행 테스트, 설치 파일 생성을 진행합니다.
 2. 두 플랫폼이 모두 통과하면 DMG, ZIP, EXE와 SHA-256 체크섬을 GitHub Releases에 게시합니다.
-3. 릴리스 게시 후 같은 버전의 설치 파일을 가리키는 [다운로드 페이지](download/Page.tsx)를 GitHub Pages에 배포합니다. Pages에는 웹 리소스만 포함합니다.
+3. [다운로드 페이지](download/Page.tsx)는 GitHub의 최신 정식 릴리스에서 설치 파일을 가져옵니다. 빌드가 실패하면 기존 다운로드 링크가 유지됩니다.
 
-`VITE_REPOSITORY=소유자/저장소 npm run build:download`로 릴리스 링크를 확인할 수 있습니다. 로컬에서만 확인할 때는 `VITE_MAC_DOWNLOAD` 또는 `VITE_WINDOWS_DOWNLOAD`에 설치 파일 URL을 넣고 빌드합니다. 주소가 없는 플랫폼은 다운로드를 비활성화합니다.
+웹페이지는 Vercel에 저장소의 `main` 브랜치를 연결해 배포합니다. [vercel.json](vercel.json)에서 Electron 설치 스크립트를 생략하고 `npm run build:download`로 생성한 `download/dist`만 호스팅합니다.
 
 macOS는 빌드 시 보조 프로세스 파일명이 한글 자모 분리형(NFD)으로 생성됩니다. Electron이 보조 프로세스를 찾을 수 있도록 `mac.extendInfo.CFBundleName`도 같은 형식으로 유지합니다.
 
