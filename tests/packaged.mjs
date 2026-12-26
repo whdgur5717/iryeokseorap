@@ -1,11 +1,10 @@
 import { execFile } from 'node:child_process'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { build, Platform } from 'electron-builder'
 
-const { build: config } = JSON.parse(await readFile(new URL('../package.json', import.meta.url)))
 const output = await mkdtemp(join(tmpdir(), 'resume-package-'))
 try {
   // 제품 패키지에는 테스트 진입점과 테스트용 폴더 선택기를 넣지 않는다.
@@ -14,15 +13,15 @@ try {
     targets: Platform.current().createTarget('dir'),
     publish: 'never',
     config: {
-      ...config,
       directories: { output },
-      files: [...config.files, 'tests/electronSmoke.mjs'],
+      files: ['tests/electronSmoke.mjs'],
       extraMetadata: { main: 'tests/electronSmoke.mjs' },
-      afterPack: ({ appOutDir }) => {
+      afterPack: ({ appOutDir, packager }) => {
+        const { productFilename } = packager.appInfo
         executable =
           process.platform === 'darwin'
-            ? join(appOutDir, config.productName + '.app', 'Contents', 'MacOS', config.productName)
-            : join(appOutDir, config.productName + '.exe')
+            ? join(appOutDir, productFilename + '.app', 'Contents', 'MacOS', productFilename)
+            : join(appOutDir, productFilename + '.exe')
       },
     },
   })
@@ -33,6 +32,9 @@ try {
   )
   if (!stdout.includes('"packaged":true')) throw new Error(stdout)
   console.log(stdout)
+} catch (error) {
+  if (error.stdout) console.error(error.stdout)
+  throw error
 } finally {
   await rm(output, { recursive: true, force: true })
 }

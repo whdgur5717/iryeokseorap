@@ -2,7 +2,7 @@
 
 이력서랍은 공고별로 이력서 버전을 관리하는 데스크톱 앱입니다. 수정 전후를 비교하고, 각 공고에 제출한 이력서를 그때 내용 그대로 다시 볼 수 있습니다. 이력서와 수정 이력은 내 컴퓨터의 작업 공간에 저장됩니다.
 
-[최신 버전 다운로드](https://github.com/whdgur5717/iryeokseorap/releases/latest)
+[다운로드](https://iryeokseorap.vercel.app/) · [릴리스 노트](https://github.com/whdgur5717/iryeokseorap/releases/latest)
 
 ## 실행
 
@@ -174,7 +174,7 @@ Electron 통합 검사에서는 폴더 및 PDF 저장 위치를 임시 디렉터
 2. 두 플랫폼이 모두 통과하면 DMG, ZIP, EXE와 SHA-256 체크섬을 GitHub Releases에 게시합니다.
 3. [다운로드 페이지](download/Page.tsx)는 GitHub의 최신 정식 릴리스에서 설치 파일을 가져옵니다. 빌드가 실패하면 기존 다운로드 링크가 유지됩니다.
 
-웹페이지는 Vercel에 저장소의 `main` 브랜치를 연결해 배포합니다. [vercel.json](vercel.json)에서 Electron 설치 스크립트를 생략하고 `npm run build:download`로 생성한 `download/dist`만 호스팅합니다.
+웹페이지는 Vercel의 `iryeokseorap` 프로젝트에 배포합니다. [vercel.json](vercel.json)에서 Electron 설치 스크립트를 생략하고 `npm run build:download`로 생성한 `download/dist`만 호스팅합니다.
 
 macOS는 빌드 시 보조 프로세스 파일명이 한글 자모 분리형(NFD)으로 생성됩니다. Electron이 보조 프로세스를 찾을 수 있도록 `mac.extendInfo.CFBundleName`도 같은 형식으로 유지합니다.
 
@@ -182,4 +182,4 @@ macOS는 빌드 시 보조 프로세스 파일명이 한글 자모 분리형(NFD
 
 macOS에서는 DMG를 열고 앱을 응용 프로그램 폴더로 옮깁니다. Windows에서는 해당 아키텍처의 설치 프로그램을 실행합니다. macOS는 임시 서명(ad hoc)만 적용하며 Apple 공증은 받지 않습니다. Windows는 코드 서명을 생략합니다. 운영체제가 경고를 표시하거나 실행을 제한할 수 있습니다. 업데이트할 때는 최신 설치 파일을 직접 내려받아 설치합니다. 이력서는 설치 파일에 포함되지 않습니다.
 
-현재 macOS arm64에서 테스트와 로컬 앱 번들 실행을 확인했습니다. Windows 실행은 아직 검증하지 않았습니다. 빌드 도구의 `tar`와 `semver`는 수정 버전으로 고정했습니다. `npm audit --omit=dev`는 통과하지만, electron-builder의 나머지 간접 개발 의존성에는 moderate 경고가 남아 있습니다. 강제 다운그레이드나 호환성이 불명확한 일괄 override는 적용하지 않았습니다.
+운영체제별 검사 결과는 [GitHub Actions](https://github.com/whdgur5717/iryeokseorap/actions/workflows/desktop.yml)에서 확인할 수 있습니다. 빌드 도구의 `tar`와 `semver`는 수정 버전으로 고정했습니다. `npm audit --omit=dev`는 통과하지만, electron-builder의 나머지 간접 개발 의존성에는 moderate 경고가 남아 있습니다. 강제 다운그레이드나 호환성이 불명확한 일괄 override는 적용하지 않았습니다.
