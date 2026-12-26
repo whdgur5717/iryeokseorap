@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "import"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "eslint/no-void": ["error", { "allowAsStatement": false }],
+    "import/no-commonjs": "error",
+    "typescript/no-require-imports": "error"
+  }
+}

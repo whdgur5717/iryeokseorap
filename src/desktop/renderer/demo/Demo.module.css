@@ -1,0 +1,381 @@
+.root,
+.dialog {
+  --line: 1px solid var(--colors-stroke-neutral-subtle);
+  --muted: var(--colors-fg-neutral-muted);
+  --hover: var(--colors-bg-layer-pressed);
+  --small: var(--font-sizes-t3);
+  font-size: var(--font-sizes-t4);
+  line-height: var(--line-heights-t5);
+  font-weight: var(--font-weights-regular);
+  background: var(--colors-bg-layer);
+  color: var(--colors-fg-neutral);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+:where(.root) strong,
+:where(.root) b {
+  font-weight: var(--font-weights-bold);
+}
+:where(.root) button {
+  cursor: pointer;
+}
+:where(.root) button:disabled {
+  cursor: default;
+}
+:where(.root) button:not(:global(.button), [role='tab'], [role='combobox']) {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-1\.5);
+  border-radius: var(--radii-r2);
+  text-align: left;
+}
+:where(.root) button:not(:global(.button), [role='tab'], [role='combobox']):hover {
+  background: var(--colors-bg-layer-basement);
+  color: var(--colors-fg-neutral);
+}
+:where(.root) svg {
+  flex-shrink: 0;
+}
+.toolbar,
+.contact label,
+:where(.root) h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+.toolbar {
+  overflow-x: auto;
+  height: var(--spacing-14);
+  padding: 0 var(--spacing-4);
+  border-bottom: var(--line);
+  gap: var(--spacing-2);
+  white-space: nowrap;
+}
+.toolbar > button:last-child {
+  transform: scaleX(-1);
+}
+.toolbar > button[aria-expanded] {
+  color: var(--muted);
+}
+.toolbar > button[aria-expanded='true'] {
+  color: var(--colors-fg-neutral);
+}
+.companyName,
+.role {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.companyName {
+  margin-left: var(--spacing-2);
+  max-width: 20vw;
+}
+.role {
+  font-size: var(--small);
+  color: var(--muted);
+  max-width: 25vw;
+}
+.toolbar .version {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--spacing-2);
+  padding-left: var(--spacing-2);
+}
+.version [role='combobox'] {
+  max-width: 100%;
+  min-width: 0;
+}
+.version::before {
+  content: '';
+  height: var(--spacing-4);
+  border-left: var(--line);
+  margin-right: var(--spacing-2);
+}
+.version > svg {
+  color: var(--colors-fg-brand-contrast);
+}
+.toolbar .templates {
+  margin-left: auto;
+  flex: none;
+}
+.save {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-1);
+  color: var(--muted);
+  font-size: var(--small);
+  min-width: var(--spacing-16);
+  margin-right: var(--spacing-1);
+  padding-right: var(--spacing-4);
+  border-right: var(--line);
+}
+.save [role='alert'] {
+  color: var(--colors-fg-critical);
+}
+:where(.root) small,
+.caption,
+.templates,
+.compare,
+.history,
+.reset,
+:where(.root) h2 button,
+.versions {
+  color: var(--muted);
+  font-size: var(--small);
+  font-weight: var(--font-weights-regular);
+}
+.explorer {
+  height: 100%;
+  background: var(--hover);
+}
+.explorer input {
+  background: transparent;
+}
+.caption {
+  font-weight: var(--font-weights-medium);
+}
+:where(.root) nav {
+  flex: 1;
+  overflow: auto;
+}
+:where(.root) nav:empty:after {
+  content: '검색 결과가 없습니다.';
+  color: var(--muted);
+  display: block;
+  text-align: center;
+  padding: var(--spacing-6) 0;
+}
+:where(.root) nav .company {
+  width: 100%;
+  padding: var(--spacing-3) var(--spacing-2);
+  gap: var(--spacing-3);
+}
+.company span:nth-child(2) {
+  flex: 1;
+}
+.company small {
+  display: block;
+  font-size: var(--font-sizes-t2);
+  line-height: var(--line-heights-t3);
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-8);
+  height: var(--spacing-8);
+  border-radius: var(--radii-r2_5);
+  background: var(--colors-bg-neutral-solid);
+  color: var(--colors-fg-neutral-inverted);
+  font-size: var(--font-sizes-t6);
+  font-weight: var(--font-weights-bold);
+  flex: none;
+}
+.mark[data-brand='0'] {
+  background: var(--colors-blue-700);
+}
+.mark[data-brand='1'] {
+  background: var(--colors-bg-brand-solid);
+}
+.mark[data-brand='2'] {
+  background: var(--colors-green-600);
+}
+.versions button {
+  width: 100%;
+  min-height: var(--spacing-10);
+}
+.versions button[aria-current='true'] {
+  background: var(--colors-bg-brand-weak);
+  color: var(--colors-fg-brand-contrast);
+  font-weight: var(--font-weights-bold);
+}
+.reset {
+  margin-top: var(--spacing-4);
+}
+.reference [role='tablist'] {
+  height: var(--spacing-16);
+  flex: none;
+  border-bottom: var(--line);
+  padding: 0 var(--spacing-6);
+}
+:where(.root) article {
+  overflow: auto;
+  padding: var(--spacing-8) clamp(var(--spacing-6), 3.5vw, var(--spacing-16)) var(--spacing-16);
+}
+:where(.root) article input,
+:where(.root, .dialog) textarea {
+  padding: var(--spacing-1);
+  margin: 0 calc(-1 * var(--spacing-1));
+  border-radius: var(--radii-r1);
+  min-width: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  outline: none;
+}
+:where(.root) article input {
+  field-sizing: content;
+  max-width: 100%;
+}
+:where(.root) article input:hover {
+  background: var(--hover);
+}
+:where(.root) article input:focus,
+:where(.root, .dialog) textarea:focus {
+  outline: 1px solid var(--colors-stroke-neutral-weak);
+  background: var(--colors-bg-layer);
+}
+:where(.root, .dialog) textarea {
+  display: block;
+  resize: none;
+  width: 100%;
+  field-sizing: content;
+  line-height: var(--line-heights-t6);
+}
+.identity {
+  font-size: var(--font-sizes-t6);
+  line-height: var(--line-heights-t7);
+  color: var(--muted);
+}
+.identity input:first-child {
+  font-size: var(--font-sizes-t10);
+  line-height: var(--line-heights-t10);
+  font-weight: var(--font-weights-bold);
+  color: var(--colors-fg-neutral);
+}
+.contact,
+.job {
+  font-size: var(--small);
+  color: var(--muted);
+}
+.contact label {
+  gap: var(--spacing-1\.5);
+  min-width: 0;
+}
+:where(.root) h2 {
+  font-size: var(--font-sizes-t7);
+  line-height: var(--line-heights-t8);
+  font-weight: var(--font-weights-bold);
+  margin: var(--spacing-7) 0 var(--spacing-3);
+  justify-content: space-between;
+}
+:where(.root) article h2 {
+  border-bottom: var(--line);
+  padding-bottom: var(--spacing-2);
+}
+:where(.root) article section {
+  position: relative;
+  margin: var(--spacing-4) 0 var(--spacing-6);
+  padding-left: var(--spacing-3);
+  margin-left: calc(-1 * var(--spacing-3));
+  border-left: 2px solid transparent;
+}
+:where(.root) article section:focus-within {
+  border-color: var(--colors-bg-brand-solid);
+}
+.job input:first-child,
+:where(.root) h3 {
+  font-weight: var(--font-weights-bold);
+  font-size: var(--font-sizes-t5);
+  color: var(--colors-fg-neutral);
+}
+.job input:last-child {
+  margin-left: auto;
+}
+.remove {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  opacity: 0;
+  font-size: var(--font-sizes-t2);
+  color: var(--colors-fg-critical);
+}
+:where(.root) article section:hover .remove,
+:where(.root) article section:focus-within .remove {
+  opacity: 1;
+}
+.skills {
+  position: relative;
+}
+.skills input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+}
+.skills input:focus,
+.skills input:placeholder-shown {
+  opacity: 1;
+}
+.skills input:focus + div {
+  visibility: hidden;
+}
+.skills > div {
+  min-height: var(--spacing-8);
+}
+.reference [role='tablist'] {
+  align-items: end;
+  gap: var(--spacing-3);
+}
+.reference [role='tabpanel'] {
+  padding: var(--spacing-6);
+}
+.reference h2 {
+  margin: var(--spacing-4) 0 var(--spacing-1);
+}
+.reference h3 {
+  margin: var(--spacing-7) 0 var(--spacing-2);
+}
+.reference ul {
+  list-style: disc;
+  padding-left: var(--spacing-4);
+}
+.reference li {
+  margin-bottom: var(--spacing-2);
+}
+.reference li::marker {
+  color: var(--colors-fg-neutral-subtle);
+}
+.reference textarea,
+.dialog form textarea {
+  border: 1px solid var(--colors-stroke-neutral-weak);
+  padding: var(--spacing-3);
+  margin: var(--spacing-3) 0;
+  min-height: 7lh;
+}
+.records,
+.dialog form {
+  max-height: 60dvh;
+  overflow: auto;
+  padding: var(--spacing-1);
+}
+.records > div {
+  border-top: var(--line);
+  padding: var(--spacing-3) 0;
+}
+.records p {
+  margin: var(--spacing-2) 0;
+}
+@media (max-width: 840px) {
+  .role,
+  .history span {
+    display: none;
+  }
+}
+@media (max-width: 540px) {
+  .toolbar {
+    gap: var(--spacing-1);
+    padding-inline: var(--spacing-2);
+  }
+  .companyName {
+    margin-left: 0;
+  }
+  .version::before {
+    display: none;
+  }
+  .save {
+    padding-right: var(--spacing-1);
+    margin-right: 0;
+  }
+}

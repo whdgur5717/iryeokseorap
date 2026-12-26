@@ -1,0 +1,19 @@
+[package]
+name = "node_binding"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+application = { path = "../application" }
+infrastructure = { path = "../infrastructure" }
+napi = { version = "3", features = ["napi8", "serde-json"] }
+napi-derive = "3"
+serde_json = "1"
+
+[build-dependencies]
+napi-build = "2"

@@ -1,0 +1,17 @@
+[package]
+name = "infrastructure"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+domain = { path = "../domain" }
+application = { path = "../application" }
+fs2 = "0.4"
+tempfile = "3"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["unbounded_depth"] }
+serde_stacker = "0.1"
+rusqlite = { version = "0.40.2", default-features = false, features = ["bundled", "fallible_uint"] }
+uuid = { version = "~1.26", features = ["v4"] }

@@ -1,0 +1,7 @@
+{
+  "routeTreeFileHeader": [],
+  "routesDirectory": "./routes",
+  "generatedRouteTree": "./routeTree.gen.ts",
+  "indexToken": "page",
+  "routeToken": "layout"
+}

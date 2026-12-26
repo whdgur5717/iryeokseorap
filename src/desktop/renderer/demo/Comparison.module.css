@@ -1,0 +1,105 @@
+.page {
+  height: 100dvh;
+  overflow: auto;
+  background: var(--colors-bg-layer);
+}
+.header {
+  height: var(--spacing-14);
+  border-bottom: var(--line);
+  position: sticky;
+  top: 0;
+  background: var(--colors-bg-layer);
+  z-index: 1;
+}
+.header strong {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.counts {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-weight: var(--font-weights-medium);
+}
+.counts span:first-child,
+.removed p::before {
+  color: var(--colors-fg-critical-contrast);
+}
+.counts span:last-child,
+.added p::before {
+  color: var(--colors-fg-positive-contrast);
+}
+.body {
+  max-width: 1240px;
+  margin: auto;
+  padding: var(--spacing-6) var(--spacing-5) var(--spacing-12);
+}
+.sources {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--spacing-3);
+  align-items: end;
+  margin-bottom: var(--spacing-4);
+}
+.sources label {
+  font-size: var(--font-sizes-t3);
+  color: var(--muted);
+}
+.swap {
+  grid-row: 1;
+  grid-column: 2;
+  height: var(--spacing-10);
+  font-size: var(--font-sizes-t7);
+}
+.section {
+  margin-top: var(--spacing-6);
+}
+.section h2 {
+  font-size: var(--font-sizes-t5);
+  line-height: var(--line-heights-t5);
+  margin: 0;
+  padding-bottom: var(--spacing-3);
+  border-bottom: var(--line);
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pair > div + div {
+  border-left: var(--line);
+}
+.pair > div:empty {
+  background: var(--colors-bg-layer-pressed);
+}
+.section p {
+  display: flex;
+  gap: var(--spacing-3);
+  padding: var(--spacing-2) var(--spacing-3);
+  white-space: pre-wrap;
+  line-height: var(--line-heights-t6);
+  overflow-wrap: anywhere;
+}
+.section p::before {
+  content: '';
+  width: var(--spacing-3);
+  flex: none;
+  font-weight: var(--font-weights-bold);
+}
+.removed p {
+  background: var(--colors-bg-critical-weak);
+}
+.added p {
+  background: var(--colors-bg-positive-weak);
+}
+.removed p::before {
+  content: '−';
+}
+.added p::before {
+  content: '+';
+}
+.empty {
+  padding: var(--spacing-12) var(--spacing-4);
+  color: var(--muted);
+  text-align: center;
+}

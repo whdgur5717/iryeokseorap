@@ -1,0 +1,51 @@
+:root {
+  --global-font-body: 'Pretendard Variable', var(--font-fallback);
+}
+
+.page {
+  max-width: 640px;
+  margin: auto;
+  padding: var(--spacing-12) var(--spacing-6);
+  color: var(--colors-fg-neutral);
+  font-size: var(--font-sizes-t4);
+  line-height: var(--line-heights-t5);
+}
+.page h1 {
+  font-size: var(--font-sizes-t9);
+  line-height: var(--line-heights-t10);
+  font-weight: var(--font-weights-bold);
+}
+.item strong {
+  font-weight: var(--font-weights-bold);
+}
+.item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: var(--spacing-3) var(--spacing-4);
+  border-radius: var(--radii-r2);
+}
+.item span {
+  min-width: 0;
+}
+.item small,
+.page p {
+  display: block;
+  color: var(--colors-fg-neutral-muted);
+  font-size: var(--font-sizes-t3);
+  overflow-wrap: anywhere;
+}
+.item:enabled {
+  cursor: pointer;
+}
+.item:enabled:hover {
+  background: var(--colors-bg-layer-pressed);
+}
+.item[aria-current='true'] {
+  background: var(--colors-bg-brand-weak);
+  color: var(--colors-fg-brand-contrast);
+}
+.page [role='alert'] {
+  color: var(--colors-fg-critical);
+}

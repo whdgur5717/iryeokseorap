@@ -1,0 +1,319 @@
+:root {
+  --global-font-body: 'Pretendard Variable', var(--font-fallback);
+  --accent: var(--colors-palette-light-purple-800);
+  color: var(--colors-fg-neutral);
+  background: var(--colors-bg-layer);
+  word-break: keep-all;
+}
+
+.header,
+.footer,
+.header div,
+.header nav,
+.header a,
+.downloads {
+  display: flex;
+  align-items: center;
+}
+
+.header,
+.footer {
+  justify-content: space-between;
+  width: min(1160px, 90%);
+  margin: auto;
+  padding: var(--spacing-6) 0;
+}
+
+.header div {
+  gap: var(--spacing-3);
+  font-size: var(--font-sizes-t9);
+  font-weight: var(--font-weights-bold);
+  letter-spacing: -0.04em;
+}
+
+.header nav {
+  gap: var(--spacing-8);
+  font-weight: var(--font-weights-medium);
+}
+
+.header a,
+.footer,
+.hero p,
+.downloads span,
+.install p,
+.install dd {
+  color: var(--colors-fg-neutral-muted);
+}
+
+.header a:hover,
+.footer a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(32px, 4vw, 68px) var(--spacing-5) var(--spacing-16);
+  text-align: center;
+  background: linear-gradient(white, var(--colors-bg-brand-weak) 46%, white 98%);
+}
+
+.hero::before,
+.hero::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 23%;
+  width: 95%;
+  height: 64%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    ellipse closest-side,
+    transparent 0 20px,
+    var(--colors-palette-light-purple-300) 21px,
+    transparent 22px
+  );
+  opacity: 0.7;
+}
+
+.hero::before {
+  right: 57%;
+  transform: rotate(23deg);
+}
+
+.hero::after {
+  left: 55%;
+  transform: rotate(-32deg);
+}
+
+.files {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto var(--spacing-8);
+  gap: var(--spacing-2);
+}
+
+.files li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3) var(--spacing-4);
+  color: var(--colors-fg-neutral-muted);
+  background: var(--colors-bg-layer);
+  font-weight: var(--font-weights-medium);
+  border-radius: var(--radii-r2);
+  box-shadow:
+    0 0 0 1px var(--colors-stroke-neutral-subtle),
+    0 4px 10px #29175d0c;
+  transform: rotate(-7deg);
+}
+
+.files li:nth-child(2) {
+  transform: translateY(-9px) rotate(2deg);
+}
+
+.files li:last-child {
+  color: var(--accent);
+  transform: rotate(7deg);
+}
+
+.hero h1 {
+  font-size: clamp(2.25rem, 4.8vw, 4.25rem);
+  letter-spacing: -0.065em;
+  line-height: 1.18;
+  font-weight: 760;
+  text-wrap: balance;
+}
+
+.hero em {
+  color: var(--accent);
+  font-style: normal;
+}
+
+.hero p {
+  margin: var(--spacing-5) auto var(--spacing-8);
+  font-size: clamp(var(--font-sizes-t5), 1.65vw, var(--font-sizes-t7));
+  text-wrap: balance;
+  letter-spacing: -0.025em;
+}
+
+.downloads {
+  justify-content: center;
+  gap: var(--spacing-4);
+}
+
+.downloads a {
+  width: 210px;
+  height: var(--spacing-14);
+  border-radius: var(--radii-r3);
+  background: var(--colors-bg-layer);
+  font-size: var(--font-sizes-t5);
+  display: inline-flex;
+  gap: var(--spacing-2);
+  align-items: center;
+  justify-content: center;
+}
+
+.downloads a[href]:hover {
+  background: var(--colors-bg-brand-weak);
+}
+
+.downloads > div:first-child a {
+  color: white;
+  background: var(--accent);
+}
+
+.downloads > div:first-child a[href]:hover {
+  background: var(--colors-palette-light-purple-900);
+}
+
+.downloads a[aria-disabled='true'] {
+  cursor: not-allowed;
+  color: var(--colors-fg-neutral-muted);
+  background: var(--colors-bg-layer);
+}
+
+.downloads span {
+  display: block;
+  margin-top: var(--spacing-2);
+  font-size: var(--font-sizes-t4);
+}
+
+.preview {
+  max-width: 1000px;
+  margin: var(--spacing-14) auto 0;
+  overflow: hidden;
+  border-radius: var(--radii-r4);
+  background: var(--colors-bg-layer);
+  box-shadow:
+    0 0 0 1px var(--colors-stroke-neutral-subtle),
+    0 5px 14px #29175d0a,
+    0 22px 50px -12px #29175d30;
+}
+
+.tabs {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  gap: var(--spacing-4);
+  padding-top: var(--spacing-2);
+  border-bottom: 1px solid var(--colors-stroke-neutral-subtle);
+}
+
+.tabs button {
+  padding: var(--spacing-3);
+  font-size: var(--font-sizes-t5);
+  cursor: pointer;
+}
+
+.tabs button[aria-selected='true'] {
+  color: var(--accent);
+}
+
+.preview img {
+  width: 100%;
+  height: auto;
+}
+
+.install {
+  width: min(800px, 90%);
+  margin: var(--spacing-10) auto var(--spacing-16);
+  line-height: 1.65;
+}
+
+.install h2 {
+  font-size: var(--font-sizes-t11);
+  font-weight: var(--font-weights-bold);
+  letter-spacing: -0.04em;
+}
+
+.install h2 span {
+  font-size: var(--font-sizes-t5);
+  color: var(--accent);
+  letter-spacing: normal;
+}
+
+.install p {
+  margin: var(--spacing-3) 0 var(--spacing-6);
+}
+
+.install dl div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  border-top: 1px solid var(--colors-stroke-neutral-subtle);
+  padding: var(--spacing-5) 0;
+}
+
+.install dt {
+  font-weight: var(--font-weights-bold);
+}
+
+.footer {
+  border-top: 1px solid var(--colors-stroke-neutral-subtle);
+  font-size: var(--font-sizes-t4);
+}
+
+@media (max-width: 600px) {
+  .header div {
+    font-size: var(--font-sizes-t7);
+    gap: var(--spacing-2);
+  }
+  .header img {
+    width: 28px;
+    height: 28px;
+  }
+  .header nav {
+    font-size: var(--font-sizes-t4);
+    gap: var(--spacing-3);
+  }
+  .files li {
+    padding: var(--spacing-2) clamp(3px, 3vw - 6px, 10px);
+    font-size: var(--font-sizes-t4);
+    letter-spacing: -0.04em;
+    flex-direction: column;
+    white-space: nowrap;
+  }
+  .hero h1 {
+    font-size: clamp(1.875rem, 9.2vw, 2.5rem);
+  }
+  .hero h1 span {
+    display: block;
+  }
+  .hero p {
+    max-width: 300px;
+  }
+  .downloads {
+    flex-direction: column;
+  }
+  .downloads a {
+    width: min(290px, 85vw);
+    height: var(--spacing-12);
+  }
+  .hero::before,
+  .hero::after {
+    top: 58%;
+  }
+  .preview {
+    margin-top: var(--spacing-9);
+    border-radius: var(--radii-r2);
+  }
+  .tabs button {
+    font-size: var(--font-sizes-t4);
+    padding: var(--spacing-2);
+  }
+  .install {
+    margin-top: 0;
+  }
+  .install dl div {
+    display: block;
+  }
+  .install dt {
+    margin-bottom: var(--spacing-1);
+  }
+  .footer {
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+  }
+}

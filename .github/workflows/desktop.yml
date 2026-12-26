@@ -1,0 +1,88 @@
+name: Desktop packages
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Check release version
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$GITHUB_REF_NAME" == "v$(npm pkg get version | tr -d '"')" ]]
+      - run: rustup component add clippy rustfmt
+      - run: npm ci
+      - run: npm run check
+      - run: npm run test:packaged
+      - run: npm run package
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-${{ matrix.os }}
+          if-no-files-found: error
+          retention-days: 1
+          path: |
+            dist/*.dmg
+            dist/*.zip
+            dist/*.exe
+      - name: Build download page
+        if: runner.os == 'macOS' && github.event_name == 'push'
+        env:
+          VITE_REPOSITORY: ${{ github.repository }}
+        run: npm run build:download
+      - uses: actions/upload-pages-artifact@v5
+        if: runner.os == 'macOS' && github.event_name == 'push'
+        with:
+          path: download/dist
+
+  release:
+    if: github.event_name == 'push'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: installers
+      - name: Publish installers
+        working-directory: installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum iryeokseorap.macOS.arm64.dmg iryeokseorap.macOS.arm64.zip iryeokseorap.Windows.x64.exe > checksums.txt
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "이력서랍 $GITHUB_REF_NAME" \
+            --notes "macOS는 Apple Silicon, Windows는 x64를 지원합니다. 공인 코드 서명과 Apple 공증이 없어 운영체제에서 실행을 제한할 수 있습니다." \
+            *.dmg *.zip *.exe checksums.txt
+
+  pages:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment

@@ -1,0 +1,35 @@
+.appShell {
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.appShellBody {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.appShellPanel,
+.appShellMain {
+  height: 100%;
+  overflow: auto;
+}
+.appShellMain {
+  display: flex;
+  flex-direction: column;
+}
+.appShellHandle {
+  width: 1px;
+  background: var(--colors-stroke-neutral-subtle);
+}
+.appShellHandle:hover,
+.appShellHandle:focus-visible,
+.appShellHandle[data-separator='active'] {
+  background: var(--colors-bg-brand-solid);
+  box-shadow: 0 0 0 1px var(--colors-bg-brand-solid);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .appShellBody:not([data-resizing]) > [data-panel] {
+    transition: flex-grow var(--durations-d5) var(--easings-easing);
+  }
+}

@@ -1,0 +1,62 @@
+/* @jongh/ui의 outline 레시피에서 1px_solid 선언이 무시된다. */
+:global(.button--variant_outline) {
+  border-style: solid;
+  border-width: 1px;
+}
+
+.tool {
+  border: none;
+  background: transparent;
+  color: var(--colors-fg-neutral-muted);
+  padding-inline: var(--spacing-2);
+}
+.tool:enabled:hover {
+  background: var(--colors-bg-layer-pressed);
+  color: var(--colors-fg-neutral);
+}
+.tool[aria-pressed='true'] {
+  background: var(--colors-bg-brand-weak);
+  color: var(--colors-fg-brand-contrast);
+}
+
+.tool:has(> svg:only-child) {
+  width: var(--spacing-8);
+  height: var(--spacing-8);
+  min-height: var(--spacing-8);
+  padding: 0;
+}
+.tool:focus-visible {
+  outline: 2px solid var(--colors-stroke-focus-ring);
+}
+
+button.grip {
+  cursor: grab;
+  touch-action: none;
+}
+button.grip:active {
+  cursor: grabbing;
+}
+
+.field {
+  min-width: 0;
+}
+
+.field > button > span:first-child,
+.version > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.version {
+  width: auto;
+  max-width: 40%;
+  height: var(--spacing-9);
+  gap: var(--spacing-2);
+}
+
+.selectContent {
+  max-width: var(--radix-select-content-available-width);
+  overflow-wrap: anywhere;
+  z-index: 1000;
+}
