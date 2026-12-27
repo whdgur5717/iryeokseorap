@@ -8,9 +8,11 @@ import { DatabaseSync } from 'node:sqlite'
 import { pathToFileURL } from 'node:url'
 
 const project = resolve(import.meta.dirname, '..')
-const directory = fs.mkdtempSync(join(tmpdir(), 'resume-workspace-smoke-'))
+const directory = app.isPackaged
+  ? join(app.getPath('userData'), 'workspace')
+  : fs.mkdtempSync(join(tmpdir(), 'resume-workspace-smoke-'))
 const userData = join(directory, 'settings')
-fs.mkdirSync(userData)
+fs.mkdirSync(userData, { recursive: true })
 app.setPath('userData', userData)
 let selection = { canceled: false, filePaths: [directory] }
 let windowsChecked = 0
@@ -45,7 +47,8 @@ app.on('browser-window-created', (_event, window) => {
 
 function finish(code, result) {
   clearTimeout(timeout)
-  fs.rmSync(directory, { recursive: true, force: true })
+  // Windows에서 Electron이 사용 중인 프로필은 종료 후 부모 프로세스가 삭제한다.
+  if (!app.isPackaged) fs.rmSync(directory, { recursive: true, force: true })
   console.log('WORKSPACE_SMOKE ' + JSON.stringify(result))
   app.exit(code)
 }
@@ -189,7 +192,7 @@ async function check(window) {
     await click('[aria-current=true]')
     await returnToList('내 이력서')
     assert.deepEqual(workspaceActions, ['workspace.restore', 'workspace.create'])
-    const workspacePath = fs.realpathSync(join(directory, '내 이력서'))
+    const workspacePath = fs.realpathSync.native(join(directory, '내 이력서'))
     const database = join(workspacePath, 'workspace.sqlite')
     function query(sql, ...params) {
       const db = new DatabaseSync(database, { readOnly: true })
@@ -237,7 +240,9 @@ async function check(window) {
     await until("document.querySelector('[role=status]')?.textContent === '선택을 취소했습니다.'")
     assert.equal(await evaluate("document.querySelector('[role=alert]')"), null)
     assert.equal(
-      await evaluate('document.querySelector("#workspace-directory").textContent'),
+      fs.realpathSync.native(
+        await evaluate('document.querySelector("#workspace-directory").textContent'),
+      ),
       workspacePath,
     )
 
@@ -279,7 +284,9 @@ async function check(window) {
       'workspace.open',
     ])
     assert.equal(
-      await evaluate('document.querySelector("#workspace-directory").textContent'),
+      fs.realpathSync.native(
+        await evaluate('document.querySelector("#workspace-directory").textContent'),
+      ),
       workspacePath,
     )
     assert.deepEqual(query('SELECT id, name FROM workspace'), metadata)

@@ -36,5 +36,5 @@ try {
   if (error.stdout) console.error(error.stdout)
   throw error
 } finally {
-  await rm(output, { recursive: true, force: true })
+  await rm(output, { recursive: true, force: true, maxRetries: 5 })
 }
