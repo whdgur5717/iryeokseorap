@@ -174,7 +174,9 @@ Electron 통합 검사에서는 폴더 및 PDF 저장 위치를 임시 디렉터
 2. 두 플랫폼이 모두 통과하면 DMG, ZIP, EXE와 SHA-256 체크섬을 GitHub Releases에 게시합니다.
 3. [다운로드 페이지](../download/Page.tsx)는 GitHub의 최신 정식 릴리스에서 설치 파일을 가져옵니다. 빌드가 실패하면 기존 다운로드 링크가 유지됩니다.
 
-웹페이지는 Vercel의 `iryeokseorap` 프로젝트에 배포합니다. [vercel.json](../vercel.json)에서 Electron 설치 스크립트를 생략하고 `npm run build:download`로 생성한 `download/dist`만 호스팅합니다.
+`main`에 푸시하면 Vercel이 [다운로드 페이지](https://iryeokseorap.vercel.app/)를 자동 배포합니다. [vercel.json](../vercel.json)에서 Electron 설치 스크립트를 생략하고 `npm run build:download`로 생성한 `download/dist`만 호스팅합니다.
+
+다운로드 페이지에서만 Vercel Web Analytics로 방문 통계를, Speed Insights로 체감 성능을 측정합니다. 데스크톱 앱은 두 서비스에 데이터를 보내지 않습니다.
 
 macOS는 빌드 시 보조 프로세스 파일명이 한글 자모 분리형(NFD)으로 생성됩니다. Electron이 보조 프로세스를 찾을 수 있도록 `mac.extendInfo.CFBundleName`도 같은 형식으로 유지합니다.
 
