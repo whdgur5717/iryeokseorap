@@ -6,33 +6,22 @@
   "description": "공고별 이력서 버전 관리",
   "author": "이력서랍 contributors",
   "main": "out/main/index.js",
+  "packageManager": "bun@1.5.0",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "postinstall": "install-electron",
-    "changeset": "changeset",
-    "version:app": "changeset version && npm install --package-lock-only --ignore-scripts",
-    "build:native": "napi build --manifest-path crates/node_binding/Cargo.toml --package node_binding --package-json-path package.json --output-dir native --dts workspace.node.d.ts",
-    "dev": "npm run build:native && electron-vite dev --watch",
-    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
-    "lint": "oxlint --deny-warnings . && cargo clippy --workspace --all-targets -- -D warnings",
-    "lint:fix": "oxlint --fix --deny-warnings .",
+    "dev": "install-electron && bun run build:native && electron-vite dev --watch",
     "format": "oxfmt --write . && cargo fmt --all",
-    "format:check": "oxfmt --check . && cargo fmt --all --check",
-    "check": "npm run lint && npm run format:check && npm run test:native && npm run typecheck && npm test",
-    "build": "npm run build:native && npm run typecheck && electron-vite build",
-    "build:download": "vite build download --base=./",
-    "preview": "electron-vite preview",
-    "test:ts": "vitest run",
-    "test:rust": "cargo test --workspace --locked",
-    "test": "npm run test:ts && npm run test:rust",
-    "test:native": "npm run build:native && node --test tests/nativeSmoke.mjs",
-    "test:electron": "npm run build && electron tests/electronSmoke.mjs",
-    "package:dir": "npm run build:release && electron-builder --dir --publish never",
-    "build:release": "npm run build:native -- --release && electron-vite build",
-    "package": "npm run build:release && electron-builder --publish never",
-    "test:packaged": "npm run build:release && node tests/packaged.mjs"
+    "format:check": "bun run --parallel 'oxfmt --check .' 'cargo fmt --all --check'",
+    "lint": "bun run --parallel 'oxlint --deny-warnings .' 'cargo clippy --workspace --all-targets --locked -- -D warnings'",
+    "typecheck": "bun run build:native && bun run --parallel 'tsc --noEmit -p tsconfig.node.json' 'tsc --noEmit -p tsconfig.web.json'",
+    "check": "bun run --parallel format:check lint typecheck",
+    "test": "bun run build:native && node --test tests/nativeSmoke.mjs && vitest run && cargo test --workspace --locked",
+    "test:e2e": "bun run build:native --release && electron-vite build && node tests/packaged.mjs",
+    "build:native": "node build/native.ts",
+    "build:desktop": "bun run build:native --release && electron-vite build && electron-builder --publish never",
+    "build:webpage": "vite build webpage --base=./"
   },
   "napi": {
     "binaryName": "workspace"
@@ -96,7 +85,6 @@
     "zod": "4.6.7"
   },
   "build": {
-    "extends": "./build/targets.json",
     "appId": "com.iryeokseorap.desktop",
     "productName": "이력서랍",
     "directories": {
@@ -117,6 +105,21 @@
     ],
     "npmRebuild": false,
     "mac": {
+      "artifactName": "iryeokseorap.macOS.${arch}.${ext}",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
       "identity": "-",
       "notarize": false,
       "extendInfo": {
@@ -124,6 +127,15 @@
       }
     },
     "win": {
+      "artifactName": "iryeokseorap.Windows.${arch}.${ext}",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "signExecutable": false
     }
   }

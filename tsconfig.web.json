@@ -12,5 +12,5 @@
     "noEmit": true,
     "types": ["vite/client"]
   },
-  "include": ["download", "src/desktop/renderer", "src/domain"]
+  "include": ["webpage", "src/desktop/renderer", "src/domain"]
 }
