@@ -16,8 +16,7 @@ jobs:
       pull-requests: write
     outputs:
       mode: ${{ steps.changesets.outputs.mode }}
-      matrix: ${{ steps.prepare.outputs.matrix }}
-      release: ${{ steps.prepare.outputs.release }}
+      release: ${{ steps.prepare.outputs.result }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,18 +25,22 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - run: npm ci --ignore-scripts
+      - uses: oven-sh/setup-bun@v2.2.0
+      - run: bun install --frozen-lockfile --ignore-scripts
       - id: changesets
         uses: changesets/action/select-mode@v2.2.0
       - if: steps.changesets.outputs.mode == 'version'
         uses: changesets/action/version@v2.2.0
         with:
-          script: npm run version:app
           pr-title: 이력서랍 버전 업데이트
           commit-message: 이력서랍 버전 및 변경 내역 갱신
       - id: prepare
         if: steps.changesets.outputs.mode == 'publish'
-        run: node build/prepare.ts >> "$GITHUB_OUTPUT"
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { default: prepare } = await import(`${process.env.GITHUB_WORKSPACE}/build/prepare.ts`)
+            return prepare()
 
   package:
     needs: changesets
@@ -45,7 +48,7 @@ jobs:
     name: Package ${{ matrix.runner }}
     strategy:
       matrix:
-        include: ${{ fromJSON(needs.changesets.outputs.matrix) }}
+        include: ${{ fromJSON(needs.changesets.outputs.release).matrix }}
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
@@ -55,9 +58,9 @@ jobs:
         with:
           node-version: 24
           architecture: ${{ matrix.arch }}
-          cache: npm
-      - run: npm ci
-      - run: npm run package
+      - uses: oven-sh/setup-bun@v2.2.0
+      - run: bun install --frozen-lockfile
+      - run: bun run build:desktop
       - uses: actions/upload-artifact@v7
         with:
           name: installers-${{ matrix.runner }}
@@ -71,23 +74,35 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2.2.0
+      - run: bun install --frozen-lockfile --ignore-scripts
       - uses: actions/download-artifact@v8
         with:
           pattern: installers-*
           merge-multiple: true
           path: installers
-      - name: Publish GitHub Release
+      - name: Generate checksums
         working-directory: installers
         shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ fromJSON(needs.changesets.outputs.release).tag }}
-          TITLE: ${{ fromJSON(needs.changesets.outputs.release).title }}
-          NOTES: ${{ fromJSON(needs.changesets.outputs.release).notes }}
           INSTALLERS: ${{ fromJSON(needs.changesets.outputs.release).files }}
         run: |
           mapfile -t files <<< "$INSTALLERS"
           sha256sum -- "${files[@]}" > checksums.txt
-          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TITLE" \
-            --notes "$NOTES" "${files[@]}" checksums.txt
+      - uses: changesets/action/publish@v2.2.0
+        with:
+          script: bunx --no-install changeset git-tag
+          create-github-releases: true
+      - name: Upload installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ fromJSON(needs.changesets.outputs.release).tag }}
+        run: gh release upload "$TAG" installers/* --clobber

@@ -1,13 +1,17 @@
-import targets from './targets.json' with { type: 'json' }
+import pkg from '../package.json' with { type: 'json' }
 
-export const platforms = [
-  { name: 'macOS', arch: 'arm64', chip: 'Apple Silicon', config: targets.mac },
-  { name: 'Windows', arch: 'x64', chip: 'x64', config: targets.win },
-].map(({ config, ...platform }) => ({
-  ...platform,
-  files: config.target.map((target) =>
-    config.artifactName
-      .replace('${arch}', platform.arch)
-      .replace('${ext}', target === 'nsis' ? 'exe' : target),
-  ),
-}))
+export const platforms = Object.entries(pkg.build).flatMap(([os, config]) => {
+  if (typeof config !== 'object' || !('target' in config)) return []
+
+  return [...new Set(config.target.flatMap(({ arch }) => arch))].map((arch) => ({
+    name: { mac: 'macOS', win: 'Windows' }[os] ?? os,
+    arch,
+    files: config.target
+      .filter((target) => target.arch.includes(arch))
+      .map(({ target }) =>
+        config.artifactName
+          .replace('${arch}', arch)
+          .replace('${ext}', target === 'nsis' ? 'exe' : target),
+      ),
+  }))
+})

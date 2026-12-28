@@ -6,14 +6,14 @@
 
 ## 실행
 
-Node.js 24 이상과 Rust 1.88 이상이 필요합니다. SQLite는 Rust 모듈에 포함됩니다. macOS는 Xcode Command Line Tools, Windows는 MSVC C++ Build Tools가 필요합니다.
+Bun 1.5.0, Node.js 24 이상, Rust 1.88 이상이 필요합니다. SQLite는 Rust 모듈에 포함됩니다. macOS는 Xcode Command Line Tools, Windows는 MSVC C++ Build Tools가 필요합니다.
 
 ```sh
-npm install
-npm run dev
+bun install --frozen-lockfile
+bun run dev
 ```
 
-Rust 라이브러리를 빌드한 뒤 Electron과 Vite를 실행합니다. 앱에서 **새 작업 공간**을 누르고 이름과 저장 위치를 지정하면 그 위치에 새 작업 공간 폴더를 만듭니다. **기존 폴더가 있으면 덮어쓰지 않고 거절합니다.** 기존 작업 공간을 열 때에는 `workspace.sqlite`가 들어 있는 폴더를 선택합니다. 이전 개발용 Git 작업 공간은 자동 변환하지 않으며 원본 폴더를 그대로 둡니다.
+`dev`는 Electron 실행 파일을 준비하고 Rust 모듈을 빌드한 뒤 개발 서버와 앱을 실행합니다. 앱에서 **새 작업 공간**을 누르고 이름과 저장 위치를 지정하면 그 위치에 새 작업 공간 폴더를 만듭니다. **기존 폴더가 있으면 덮어쓰지 않고 거절합니다.** 기존 작업 공간을 열 때에는 `workspace.sqlite`가 들어 있는 폴더를 선택합니다. 이전 개발용 Git 작업 공간은 자동 변환하지 않으며 원본 폴더를 그대로 둡니다.
 
 React 변경은 HMR, main/preload 변경은 electron-vite가 반영합니다. Rust 변경 후에는 dev를 종료하고 다시 실행합니다. 일반 브라우저에서는 창만 볼 수 있으며, 작업 공간 기능은 Electron에서 사용합니다.
 
@@ -135,29 +135,26 @@ Electron의 `userData/workspaces.json`에는 최근 작업 공간 목록과 마�
 
 ## 검증과 빌드
 
+[`main` 대상 PR의 CI](../.github/workflows/ci.yml)는 macOS와 Windows에서 `bun run check`, `bun run test`, `bun run test:e2e`, `bun run build:webpage`를 순서대로 실행합니다. 같은 PR에 새 커밋을 푸시하면 이전 실행을 취소하고 새 커밋을 검사합니다.
+
+Rust만 빠르게 검사하려면 `cargo check --workspace --all-targets --locked`를 실행합니다. CI에서는 `bun run check`에 포함된 Clippy가 같은 범위의 타입과 소유권을 검사하고 경고도 오류로 처리합니다. `--locked`는 의존성을 해석하는 데 `Cargo.lock` 갱신이 필요하면 검사를 중단합니다.
+
 TypeScript/React 린트는 Oxlint, 포맷은 Oxfmt를 사용합니다. Rust는 Clippy와 rustfmt로 검사합니다. [`no-void`](https://oxc.rs/docs/guide/usage/linter/rules/eslint/no-void) 규칙으로 `void run()`과 `void 0` 같은 연산자 사용을 금지하며, `(): void`, `Promise<void>` 같은 타입 표기는 허용합니다. 별도의 `ignorePatterns`나 코드 내 린트 무시 주석은 두지 않습니다. 의존성과 빌드 산출물 제외는 `.gitignore`를 따릅니다.
 
-락파일은 npm과 Cargo가 관리하며, 포맷 검사는 Oxfmt와 rustfmt의 기본 지원 범위를 따릅니다.
+락파일은 Bun과 Cargo가 관리하며, 포맷 검사는 Oxfmt와 rustfmt의 기본 지원 범위를 따릅니다.
 
 직접 작성하는 소스 코드는 ESM only이며, Oxlint로 CommonJS와 `require` 사용을 금지합니다. 빌드 산출물의 모듈 형식은 실행 환경에 맞춥니다. Electron 통합 테스트도 `.mjs`로 실행합니다.
 
 [Electron의 preload 제약](https://www.electronjs.org/docs/latest/tutorial/esm#sandboxed-preload-scripts-cant-use-esm-imports)에 따라 preload 소스는 ESM으로 작성하고 산출물만 CommonJS인 `index.cjs`로 빌드합니다. `sandbox: true`, `contextIsolation: true`, `nodeIntegration: false`로 실행합니다.
 
 ```sh
-npm run lint             # Oxlint + Clippy, 경고도 실패로 처리
-npm run lint:fix         # Oxlint에서 자동 수정 가능한 항목 처리
-npm run format           # Oxfmt + rustfmt 적용
-npm run format:check     # 포맷 검사만 실행
-npm run check            # 린트 + 포맷 + 네이티브 연동 + 타입 검사 + 단위/아키텍처 테스트
-npm test                 # TypeScript 규칙/의존성 + Rust SQLite 테스트
-npm run test:native      # Node.js에서 실제 N-API 모듈과 SQLite 연동 검사
-npm run test:electron    # 실제 Electron·preload·Rust·SQLite의 생성/재열기 통합 검사
-npm run build
-npm run preview          # Vite 없이 빌드한 앱 실행
-npm run test:packaged    # 임시 패키지에서 Electron 통합 검사
-npm run package:dir      # 현재 OS/아키텍처의 로컬 앱 번들 생성
-npm run package          # macOS DMG 및 ZIP 또는 Windows NSIS 설치 파일 생성
-npm run build:download   # 다운로드 페이지를 download/dist에 생성
+bun run dev              # 데스크톱 앱 개발
+bun run format           # TypeScript와 Rust 코드 포맷 적용
+bun run check            # 포맷, 린트, 타입 검사
+bun run test             # 단위, 아키텍처, 네이티브 모듈 연동 테스트
+bun run test:e2e         # 임시 패키지에서 Electron 사용자 시나리오 검증
+bun run build:desktop    # 현재 운영체제용 설치 파일 생성
+bun run build:webpage    # Vercel 홈페이지를 webpage/dist에 빌드
 ```
 
 Electron 통합 검사에서는 폴더 및 PDF 저장 위치를 임시 디렉터리로 지정합니다. React, IPC, 네이티브 모듈, 파일 시스템과 SQLite는 실제로 실행합니다.
@@ -168,15 +165,16 @@ Electron 통합 검사에서는 폴더 및 PDF 저장 위치를 임시 디렉터
 
 [Release](../.github/workflows/release.yml)는 `main`에 푸시할 때 실행합니다. 기능 PR의 CI는 별도로 진행합니다.
 
-1. 배포할 변경이 있는 기능 브랜치에서 `npm run changeset`을 실행합니다. 버전 증가 폭과 변경 내용을 작성하고 `.changeset/`에 생성된 파일을 PR에 포함합니다.
-2. 기능 PR을 머지하면 Changesets가 버전 PR을 만들거나 기존 PR을 갱신합니다. 이 PR에는 `package.json`과 `package-lock.json`의 새 버전, `CHANGELOG.md`의 변경 내역이 담깁니다.
-3. 버전 PR을 머지하면 macOS Apple Silicon과 Windows x64 설치 파일을 빌드합니다. 두 빌드가 모두 성공하면 해당 커밋에 버전 태그를 만들고 설치 파일, SHA-256 체크섬, 이번 버전의 변경 내역을 GitHub Releases에 게시합니다.
+1. 배포할 변경이 있는 기능 브랜치에서 `bunx changeset`을 실행합니다. 버전 증가 폭과 변경 내용을 작성하고 `.changeset/`에 생성된 파일을 PR에 포함합니다.
+2. 기능 PR을 머지하면 Changesets가 버전 PR을 만들거나 기존 PR을 갱신합니다. 이 PR은 `package.json`의 앱 버전과 `CHANGELOG.md`의 변경 내역을 갱신합니다. 앱 버전만 바뀌면 `bun.lock`은 그대로 유지됩니다.
+3. 버전 PR을 머지하면 `bun run build:desktop`으로 macOS Apple Silicon과 Windows x64 설치 파일을 빌드하고 SHA-256 체크섬을 만듭니다.
+4. Changesets가 `changeset git-tag`로 버전 태그를 만들고 해당 버전의 변경 내역으로 GitHub Release를 게시합니다. 이어서 `gh release upload`로 설치 파일과 체크섬을 첨부합니다. 첨부에 실패하면 같은 실행에서 실패한 작업을 다시 실행하세요. 같은 이름의 파일은 교체됩니다.
 
 반영할 Changeset이 없고 현재 버전의 태그가 이미 있으면 빌드를 건너뜁니다. 설치 파일은 Actions에 하루 동안 보관합니다.
 
-설치 파일 이름과 형식은 [빌드 설정](../build/targets.json)에서 관리합니다. [다운로드 페이지](../download/Page.tsx)는 GitHub의 최신 정식 릴리스에서 운영체제별 첫 번째 형식의 설치 파일을 연결합니다.
+운영체제별 CPU 아키텍처, 설치 파일 형식과 이름은 [package.json](../package.json)의 `build`에서 관리합니다. [다운로드 페이지](../webpage/Page.tsx)는 각 운영체제와 아키텍처에 지정된 첫 번째 형식의 설치 파일을 GitHub 최신 정식 릴리스에서 연결합니다.
 
-`main`에 푸시하면 Vercel이 [다운로드 페이지](https://iryeokseorap.vercel.app/)를 자동 배포합니다. [vercel.json](../vercel.json)에서 Electron 설치 스크립트를 생략하고 `npm run build:download`로 생성한 `download/dist`만 호스팅합니다.
+`main`에 푸시하면 Vercel이 [다운로드 페이지](https://iryeokseorap.vercel.app/)를 자동 배포합니다. [vercel.json](../vercel.json)에 지정한 `bun run build:webpage`를 실행해 `webpage/dist`만 호스팅합니다.
 
 다운로드 페이지에서만 Vercel Web Analytics로 방문 통계를, Speed Insights로 체감 성능을 측정합니다. 데스크톱 앱은 두 서비스에 데이터를 보내지 않습니다.
 
@@ -186,4 +184,4 @@ macOS는 빌드 시 보조 프로세스 파일명이 한글 자모 분리형(NFD
 
 macOS에서는 DMG를 열고 앱을 응용 프로그램 폴더로 옮깁니다. Windows에서는 해당 아키텍처의 설치 프로그램을 실행합니다. macOS는 임시 서명(ad hoc)만 적용하며 Apple 공증은 받지 않습니다. Windows는 코드 서명을 생략합니다. 운영체제가 경고를 표시하거나 실행을 제한할 수 있습니다. 업데이트할 때는 최신 설치 파일을 직접 내려받아 설치합니다. 이력서는 설치 파일에 포함되지 않습니다.
 
-운영체제별 빌드 결과는 [GitHub Actions](https://github.com/whdgur5717/iryeokseorap/actions/workflows/release.yml)에서 확인할 수 있습니다. 빌드 도구의 `tar`와 `semver`는 수정 버전으로 고정했습니다. `npm audit --omit=dev`는 통과하지만, electron-builder의 나머지 간접 개발 의존성에는 moderate 경고가 남아 있습니다. 강제 다운그레이드나 호환성이 불명확한 일괄 override는 적용하지 않았습니다.
+운영체제별 빌드 결과는 [GitHub Actions](https://github.com/whdgur5717/iryeokseorap/actions/workflows/release.yml)에서 확인할 수 있습니다. 빌드 도구의 `tar`와 `semver`는 수정 버전으로 고정했습니다. 의존성 보안 경고는 `bun audit`으로 확인할 수 있습니다.

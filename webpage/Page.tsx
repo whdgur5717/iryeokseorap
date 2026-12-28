@@ -43,8 +43,8 @@ export default function Page() {
             수정 전후를 비교하고 제출한 버전을 표시해 두면, 면접 전에 바로 찾을 수 있어요.
           </p>
           <div className={styles.downloads}>
-            {platforms.map(({ name, chip, files: [file] }) => (
-              <div key={name}>
+            {platforms.map(({ name, arch, files: [file] }) => (
+              <div key={`${name}-${arch}`}>
                 <Button asChild size="lg" variant={name === 'macOS' ? 'primary' : 'outline'}>
                   <a href={`${latest}/download/${file}`} download>
                     <Icon svg={Download} size={20} />
@@ -52,7 +52,8 @@ export default function Page() {
                   </a>
                 </Button>
                 <span>
-                  {chip} · {file.split('.').at(-1)?.toUpperCase()}
+                  {name === 'macOS' && arch === 'arm64' ? 'Apple Silicon' : arch} ·{' '}
+                  {file.split('.').at(-1)?.toUpperCase()}
                 </span>
               </div>
             ))}
