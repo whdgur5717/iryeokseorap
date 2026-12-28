@@ -166,12 +166,14 @@ Electron 통합 검사에서는 폴더 및 PDF 저장 위치를 임시 디렉터
 
 ## 배포
 
-[Desktop packages](../.github/workflows/desktop.yml)를 수동으로 실행하면 macOS와 Windows에서 각각 검증한 설치 파일을 Actions에 보관합니다. 수동 실행으로는 릴리스와 페이지를 게시하지 않습니다.
+[Desktop packages](../.github/workflows/desktop.yml)를 수동으로 실행하면 두 운영체제의 패키지를 검사하고 설치 파일의 SHA-256 체크섬을 계산합니다. 설치 파일은 Actions에 하루 동안 보관하고 릴리스는 게시하지 않습니다.
 
-공개 저장소에서 `package.json`의 버전과 일치하는 태그를 푸시하면 다음 순서로 배포합니다.
+설치 파일 이름과 형식은 [빌드 설정](../build/targets.json)에서 관리합니다. 운영체제별로 첫 번째 형식이 다운로드 버튼에 연결됩니다.
+
+공개 저장소에 `v1.2.3` 형식의 태그를 푸시하면 `package.json`의 버전과 일치하는지 먼저 확인합니다.
 
 1. macOS Apple Silicon과 Windows x64에서 각각 검사, 패키지 실행 테스트, 설치 파일 생성을 진행합니다.
-2. 두 플랫폼이 모두 통과하면 DMG, ZIP, EXE와 SHA-256 체크섬을 GitHub Releases에 게시합니다.
+2. 설치 파일이 하나라도 누락되면 배포를 중단합니다. 모두 준비되면 설치 파일과 SHA-256 체크섬을 GitHub Releases에 게시합니다. 릴리스 노트에는 직전 정식 릴리스 이후의 커밋 제목과 설치 안내가 들어갑니다.
 3. [다운로드 페이지](../download/Page.tsx)는 GitHub의 최신 정식 릴리스에서 설치 파일을 가져옵니다. 빌드가 실패하면 기존 다운로드 링크가 유지됩니다.
 
 `main`에 푸시하면 Vercel이 [다운로드 페이지](https://iryeokseorap.vercel.app/)를 자동 배포합니다. [vercel.json](../vercel.json)에서 Electron 설치 스크립트를 생략하고 `npm run build:download`로 생성한 `download/dist`만 호스팅합니다.

@@ -1,16 +1,13 @@
 import { Button, Icon, Tabs } from '@jongh/ui'
 import { ArrowUpRight, Download, FileText } from 'lucide-react'
 import license from 'pretendard/dist/LICENSE.txt?url'
+import { platforms } from '../build/installers'
 import history from './history.png'
 import compare from './compare.png'
 import logo from '../build/icon.svg'
 import styles from './Page.module.css'
 
 const latest = 'https://github.com/whdgur5717/iryeokseorap/releases/latest'
-const platforms = [
-  { name: 'macOS', details: 'Apple Silicon · DMG', file: 'iryeokseorap.macOS.arm64.dmg' },
-  { name: 'Windows', details: 'x64 · EXE', file: 'iryeokseorap.Windows.x64.exe' },
-]
 
 export default function Page() {
   return (
@@ -46,7 +43,7 @@ export default function Page() {
             수정 전후를 비교하고 제출한 버전을 표시해 두면, 면접 전에 바로 찾을 수 있어요.
           </p>
           <div className={styles.downloads}>
-            {platforms.map(({ name, details, file }) => (
+            {platforms.map(({ name, chip, files: [file] }) => (
               <div key={name}>
                 <Button asChild size="lg" variant={name === 'macOS' ? 'primary' : 'outline'}>
                   <a href={`${latest}/download/${file}`} download>
@@ -54,7 +51,9 @@ export default function Page() {
                     {name} 다운로드
                   </a>
                 </Button>
-                <span>{details}</span>
+                <span>
+                  {chip} · {file.split('.').at(-1)?.toUpperCase()}
+                </span>
               </div>
             ))}
           </div>

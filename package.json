@@ -93,6 +93,7 @@
     "zod": "4.6.7"
   },
   "build": {
+    "extends": "./build/targets.json",
     "appId": "com.iryeokseorap.desktop",
     "productName": "이력서랍",
     "directories": {
@@ -117,17 +118,10 @@
       "notarize": false,
       "extendInfo": {
         "CFBundleName": "이력서랍"
-      },
-      "artifactName": "iryeokseorap.macOS.${arch}.${ext}",
-      "target": [
-        "dmg",
-        "zip"
-      ]
+      }
     },
     "win": {
-      "signExecutable": false,
-      "artifactName": "iryeokseorap.Windows.${arch}.${ext}",
-      "target": "nsis"
+      "signExecutable": false
     }
   }
 }
