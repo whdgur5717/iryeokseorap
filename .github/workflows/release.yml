@@ -1,0 +1,93 @@
+name: Release
+on:
+  push:
+    branches: [main]
+
+concurrency: release
+
+permissions:
+  contents: read
+
+jobs:
+  changesets:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      mode: ${{ steps.changesets.outputs.mode }}
+      matrix: ${{ steps.prepare.outputs.matrix }}
+      release: ${{ steps.prepare.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - id: changesets
+        uses: changesets/action/select-mode@v2.2.0
+      - if: steps.changesets.outputs.mode == 'version'
+        uses: changesets/action/version@v2.2.0
+        with:
+          script: npm run version:app
+          pr-title: 이력서랍 버전 업데이트
+          commit-message: 이력서랍 버전 및 변경 내역 갱신
+      - id: prepare
+        if: steps.changesets.outputs.mode == 'publish'
+        run: node build/prepare.ts >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: changesets
+    if: needs.changesets.outputs.mode == 'publish'
+    name: Package ${{ matrix.runner }}
+    strategy:
+      matrix:
+        include: ${{ fromJSON(needs.changesets.outputs.matrix) }}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          architecture: ${{ matrix.arch }}
+          cache: npm
+      - run: npm ci
+      - run: npm run package
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installers-${{ matrix.runner }}
+          path: ${{ matrix.paths }}
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: [changesets, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: installers-*
+          merge-multiple: true
+          path: installers
+      - name: Publish GitHub Release
+        working-directory: installers
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ fromJSON(needs.changesets.outputs.release).tag }}
+          TITLE: ${{ fromJSON(needs.changesets.outputs.release).title }}
+          NOTES: ${{ fromJSON(needs.changesets.outputs.release).notes }}
+          INSTALLERS: ${{ fromJSON(needs.changesets.outputs.release).files }}
+        run: |
+          mapfile -t files <<< "$INSTALLERS"
+          sha256sum -- "${files[@]}" > checksums.txt
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TITLE" \
+            --notes "$NOTES" "${files[@]}" checksums.txt

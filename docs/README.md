@@ -166,15 +166,15 @@ Electron 통합 검사에서는 폴더 및 PDF 저장 위치를 임시 디렉터
 
 ## 배포
 
-[Desktop packages](../.github/workflows/desktop.yml)를 수동으로 실행하면 두 운영체제의 패키지를 검사하고 설치 파일의 SHA-256 체크섬을 계산합니다. 설치 파일은 Actions에 하루 동안 보관하고 릴리스는 게시하지 않습니다.
+[Release](../.github/workflows/release.yml)는 `main`에 푸시할 때 실행합니다. 기능 PR의 CI는 별도로 진행합니다.
 
-설치 파일 이름과 형식은 [빌드 설정](../build/targets.json)에서 관리합니다. 운영체제별로 첫 번째 형식이 다운로드 버튼에 연결됩니다.
+1. 배포할 변경이 있는 기능 브랜치에서 `npm run changeset`을 실행합니다. 버전 증가 폭과 변경 내용을 작성하고 `.changeset/`에 생성된 파일을 PR에 포함합니다.
+2. 기능 PR을 머지하면 Changesets가 버전 PR을 만들거나 기존 PR을 갱신합니다. 이 PR에는 `package.json`과 `package-lock.json`의 새 버전, `CHANGELOG.md`의 변경 내역이 담깁니다.
+3. 버전 PR을 머지하면 macOS Apple Silicon과 Windows x64 설치 파일을 빌드합니다. 두 빌드가 모두 성공하면 해당 커밋에 버전 태그를 만들고 설치 파일, SHA-256 체크섬, 이번 버전의 변경 내역을 GitHub Releases에 게시합니다.
 
-공개 저장소에 `v1.2.3` 형식의 태그를 푸시하면 `package.json`의 버전과 일치하는지 먼저 확인합니다.
+반영할 Changeset이 없고 현재 버전의 태그가 이미 있으면 빌드를 건너뜁니다. 설치 파일은 Actions에 하루 동안 보관합니다.
 
-1. macOS Apple Silicon과 Windows x64에서 각각 검사, 패키지 실행 테스트, 설치 파일 생성을 진행합니다.
-2. 설치 파일이 하나라도 누락되면 배포를 중단합니다. 모두 준비되면 설치 파일과 SHA-256 체크섬을 GitHub Releases에 게시합니다. 릴리스 노트에는 직전 정식 릴리스 이후의 커밋 제목과 설치 안내가 들어갑니다.
-3. [다운로드 페이지](../download/Page.tsx)는 GitHub의 최신 정식 릴리스에서 설치 파일을 가져옵니다. 빌드가 실패하면 기존 다운로드 링크가 유지됩니다.
+설치 파일 이름과 형식은 [빌드 설정](../build/targets.json)에서 관리합니다. [다운로드 페이지](../download/Page.tsx)는 GitHub의 최신 정식 릴리스에서 운영체제별 첫 번째 형식의 설치 파일을 연결합니다.
 
 `main`에 푸시하면 Vercel이 [다운로드 페이지](https://iryeokseorap.vercel.app/)를 자동 배포합니다. [vercel.json](../vercel.json)에서 Electron 설치 스크립트를 생략하고 `npm run build:download`로 생성한 `download/dist`만 호스팅합니다.
 
@@ -186,4 +186,4 @@ macOS는 빌드 시 보조 프로세스 파일명이 한글 자모 분리형(NFD
 
 macOS에서는 DMG를 열고 앱을 응용 프로그램 폴더로 옮깁니다. Windows에서는 해당 아키텍처의 설치 프로그램을 실행합니다. macOS는 임시 서명(ad hoc)만 적용하며 Apple 공증은 받지 않습니다. Windows는 코드 서명을 생략합니다. 운영체제가 경고를 표시하거나 실행을 제한할 수 있습니다. 업데이트할 때는 최신 설치 파일을 직접 내려받아 설치합니다. 이력서는 설치 파일에 포함되지 않습니다.
 
-운영체제별 검사 결과는 [GitHub Actions](https://github.com/whdgur5717/iryeokseorap/actions/workflows/desktop.yml)에서 확인할 수 있습니다. 빌드 도구의 `tar`와 `semver`는 수정 버전으로 고정했습니다. `npm audit --omit=dev`는 통과하지만, electron-builder의 나머지 간접 개발 의존성에는 moderate 경고가 남아 있습니다. 강제 다운그레이드나 호환성이 불명확한 일괄 override는 적용하지 않았습니다.
+운영체제별 빌드 결과는 [GitHub Actions](https://github.com/whdgur5717/iryeokseorap/actions/workflows/release.yml)에서 확인할 수 있습니다. 빌드 도구의 `tar`와 `semver`는 수정 버전으로 고정했습니다. `npm audit --omit=dev`는 통과하지만, electron-builder의 나머지 간접 개발 의존성에는 moderate 경고가 남아 있습니다. 강제 다운그레이드나 호환성이 불명확한 일괄 override는 적용하지 않았습니다.
